@@ -1,0 +1,16 @@
+{
+    "datetime": "Sat Jan 29 22:21:53 2022 ",
+    "version": "1",
+    "uptime": "51",
+    "build_date": "Jan 29 2022 18:23:39",
+    "dynamicIP": "1",
+    "ssid": "freebox",
+    "password": "10970884LABRITYL",
+    "routerIP": "192.168.68.1",
+    "IP": "192.168.71.3",
+    "moduleName": "chauffage-debug",
+    "mdns": "chauffageD",
+    "mdnsAP": "chauffageD-AP",
+    "publicKey": "",
+    "privateKey": ""
+}

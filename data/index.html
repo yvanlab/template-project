@@ -1,0 +1,410 @@
+
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+	font-family: Arial;
+}
+
+table, th, td {
+  border: 1px solid black;
+  border-collapse: collapse;
+  border-spacing: 5px;
+  padding: 5px;
+  vertical-align: center;
+  
+}
+table#t01 {
+ 
+  background-color: #f1f1c1;
+}
+
+/* Style the tab */
+.tab {
+	overflow: hidden;
+	border: 1px solid #ccc;
+	background-color: #f1f1f1;
+}
+
+/* Style the buttons inside the tab */
+.tab button {
+	background-color: inherit;
+	float: left;
+	border: none;
+	outline: none;
+	cursor: pointer;
+	padding: 14px 16px;
+	transition: 0.3s;
+	font-size: 17px;
+}
+
+/* Change background color of buttons on hover */
+.tab button:hover {
+	background-color: #ddd;
+}
+
+/* Create an active/current tablink class */
+.tab button.active {
+	background-color: #ccc;
+}
+
+/* Style the tab content */
+.tabcontent {
+	display: none;
+	padding: 6px 12px;
+	border: 1px solid #ccc;
+	border-top: none;
+}
+</style>
+</head>
+<body>
+	<p>&nbsp;</p>
+	<h1 style="text-align: center;">
+		<span id="modulename">Module</span> configuration
+	</h1>
+	<div style="text-align: center;">
+		<p>
+			Version : <span id="version">3.0</span>
+		</p>
+	</div>
+	<div style="text-align: center;">
+		<p>
+			Date build : <span id="builddate">10/08/1900</span>
+		</p>
+	</div>
+	<div style="text-align: center;">
+		<p>
+			Up time : <span id="uptime">un moment</span>
+		</p>
+	</div>
+	<div style="text-align: center;">
+		<p>
+			<a href="/credential" target="_blank">Credentials</a>/
+			<a href="/reset" target="_blank">Wifi Reset</a>/<a
+				href="/restart" target="_blank">Restart</a>/<a
+				href="/firmware" target="_blank">Firmware</a>/<a
+				href="/setup" target="_blank">Network</a>/<a
+				
+		</p>
+	</div>
+	<hr
+		style="margin-top: 51px; margin-left: auto; width: 177px; margin-right: auto;" />
+	<div>
+		<h3 style="height: 3px;">Temperature</h3>
+	</div>
+	<div>
+		<hr />
+		<table>
+			<tbody>
+				<tr>
+					<td>
+						<h1 id="temp" style="vertical-align:center">25c</h1>
+					</td>
+					<td>
+						<table>
+							<tbody>
+								<tr>
+									<th>min</th>
+									<th>max</th>
+									<th>tend</th>
+								</tr>
+								<tr>
+									<td id="tempMin">10c</td>
+									<td id="tempMax">25c</td>
+									<td id="tempTrend">&nbsp;</td>
+								</tr>
+							</tbody>
+						</table>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<div>
+		<h3 style="height: 3px;">Programmation</h3>
+		<hr />
+	</div>
+	<span id="lstCfg">cfg</span>
+	<div>
+		<br />
+		<div>
+			<input id="defID" type="checkbox" onchange="changeSetting(0,0,'def', this.checked )"  /> defilement 
+			<input id="freqID" type="number" value="10"  onchange="changeSetting(0,0,'freq', this.value )" " />
+		</div>
+	</div>
+	<hr />
+	<h2>
+		Pages
+		<button onclick="saveConfiguration()">Save</button>
+	</h2>
+
+	<span id="tabHeader">Files</span>
+	<span id="tabContentLst">Files</span>
+	
+	<script>
+
+		
+			function saveConfiguration() {
+				var xhttp = new XMLHttpRequest();
+				xhttp.onreadystatechange = function() {
+					if (this.readyState == 4 && this.status == 200) {
+						update(this.responseText)
+					}
+				};
+	
+				xhttp.open("GET", "saveParam",true);
+				xhttp.send();	
+			}
+		
+			function openPage(evt, idTab, idPage) {
+				var i, tabcontent, tablinks;
+				tabcontent = document.getElementsByClassName("tabcontent");
+				for (i = 0; i < tabcontent.length; i++) {
+					tabcontent[i].style.display = "none";
+				}
+				tablinks = document.getElementsByClassName("tablinks");
+				for (i = 0; i < tablinks.length; i++) {
+					tablinks[i].className = tablinks[i].className.replace(
+							" active", "");
+				}
+				document.getElementById('P'+idTab).style.display = "block";
+				evt.currentTarget.className += " active";
+				changeSetting(idPage, 100, "displaypage","true");
+				
+			}
+			
+			function changeSetting(pID, oID, act, val) {
+				document.getElementById("version").innerHTML = val;
+				var xhttp = new XMLHttpRequest();
+				xhttp.onreadystatechange = function() {
+					if (this.readyState == 4 && this.status == 200) {
+						//update(this.responseText)
+					}
+				};
+				document.getElementById("version").innerHTML = val;
+				xhttp.open("GET", "setParam?obj=" + oID+ "&page=" + pID + "&" + act + "=" + String(val).replace("#",""),
+						true);
+				xhttp.send();
+			};
+
+			function update(paramText,optionsText) {
+				var myObj = JSON.parse(paramText);
+				document.getElementById("builddate").innerHTML = myObj.module.build_date;
+				document.getElementById("version").innerHTML = myObj.module.version;
+				document.getElementById("modulename").innerHTML = myObj.module.nom;
+				document.getElementById("uptime").innerHTML = myObj.module.uptime;
+
+				document.getElementById("defID").checked  = myObj.setting.displayedMode==1;
+				document.getElementById("freqID").innerHTML = myObj.setting.displayedFreq;
+				
+				
+				/* Build cfg */
+				var res = "";
+				var tmp="";
+				var page ;
+				res = buildDisplayPages(myObj );
+				document.getElementById("lstCfg").innerHTML = res;
+				
+				// Build TAB list
+				res = '<div class="tab">';
+				for (i in myObj.setting.page) {
+				 	page = myObj.setting.page[i];
+					var pName = "Page"+ i;
+					res += '<button class="tablinks" onclick="openPage(event,'+ i +','+ page.id+')">' + page.name + '</button>';
+				}
+				res += '</div>';
+				document.getElementById("tabHeader").innerHTML = res;
+				
+				var myOptions = JSON.parse(optionsText);
+				var lstType = myOptions.lstType;
+				//["Text","Heure","Date","Montre", "Temperature","Temperature Min", "Temperature Max", "Tendances", "Bitmap", "Pression","Meteo Icon","Meteo Text", "Text generic","Temperature Ext","Temperature Ext Min","Temperature Ext Max", "Consommation courant", "Dictons","je ne sais pas"];
+				var lstFont = myOptions.lstFont;
+				//["Petite","Moyenne","Grande"];
+				var lstTransition = myOptions.lstTransition;
+				//["Gauche","Droite","Monter","Descendre","Centre", "Rotation", "Etoile", "Aucune"];
+
+				//Build TAB content
+
+				res = ""
+				for (i in myObj.setting.page) {
+				 	page = myObj.setting.page[i];
+					var pName = "Page"+ i;
+					//document.getElementById("name"+pName).innerHTML = page.name;
+					res += '<div id="P' + i + '" class="tabcontent">';
+					res += '<i><b>';
+					tmp="";
+										
+					if (page.active==1)tmp="checked "; else tmp=" ";
+					res += '<input type="checkbox" ' + tmp + buildOnChangeSettingCheck( page.id, 100, "activatepage")+'/>'
+					tmp=" ";
+					if (page.name!="")tmp = 'value='+ page.name;
+					res +=  'Name <input type="edit" ' + tmp
+								+ buildOnChangeSetting(page.id, 100, "name") + '/>';
+					tmp=" ";
+					/*if (page.hour!="")tmp = 'value='+ page.hour;
+					res +='<input type="time" ' + tmp + buildOnChangeSetting( page.id, 100, "hour") + '/> <br />';*/
+					res += 'Transision:<select name="type"' +  buildOnChangeSetting( page.id, 100, "trans") + '/>';
+					res += buildDropdown(page.transition,lstTransition);
+					res += '</select>';
+					
+					for (j in page.obj) {
+						var ob = page.obj[j];
+						res += '<hr />';
+						res += ob.id
+						if (ob.active==1)tmp="checked "; else tmp=" ";
+						res += '<input type="checkbox" ' + tmp + buildOnChangeSettingCheck( page.id, ob.id, "active") + '/>';
+						res += 'Type:<select name="type"' +  buildOnChangeSetting( page.id, ob.id, "type") + '/>';
+						res += buildDropdown(ob.type,lstType);
+						res += '</select>';
+						res += 'Font:<select name="type"' +  buildOnChangeSetting( page.id, ob.id, "font") + '/>';
+						res += buildDropdown(ob.font,lstFont);
+						res += '</select>';
+						res += 'Couleur<input type="color" value="' + ob.color + '"'
+							+ buildOnChangeSetting(page.id, ob.id, "color") + '/>';
+						
+						res += 'X:<input type="number" style = "padding-left:6px;width:60px;" value=' + ob.x
+						 		+ buildOnChangeSetting(page.id, ob.id, "x") + '/>';
+						
+						res += 'Y:<input type="number" style = "padding-left:6px;width:60px;" value=' + ob.y
+									+ buildOnChangeSetting(page.id, ob.id, "y") + '/>';
+						
+						tmp = " ";
+						if 	(ob.txt != "" )	{
+							tmp = 'value="' + ob.txt + '"';
+						}
+						res += '<br />Text<input type="edit"' + tmp
+								+ buildOnChangeSetting(page.id, ob.id, "txt") + '/>';
+
+						res += 'Image:<select name="type"' +  buildOnChangeSetting( page.id, ob.id, "txt") + '>';
+						res += buildStringDropdown(ob.txt,myObj.setting.lstBMP);
+						res += '</select>';
+						
+					};
+					res += '</b></i></div>';
+					
+				};
+				document.getElementById("tabContentLst").innerHTML = res;
+			};
+			
+			
+			function buildDisplayPages(myObj ) {
+				var lstPages = myObj.setting.page;// getLstPagesName(myObj.setting.page);
+				var lstProg = myObj.setting.prog;
+				var res = '<table id="t01".checked >	<tr>';
+				var tmp = '';	
+				var i = 0;
+				for (i in lstProg) {					
+					prog = lstProg[i];					
+					res +=  '<td>';
+					if (prog.hour != '') tmp = 'value=' + prog.hour;
+					else tmp = '';
+					res += '<input type="time" '+ tmp  + buildOnChangeSetting(  101,prog.id, "prgHour") + '/> '
+					res += '<select name="type"' +  buildOnChangeSetting(  101,prog.id, "prgPage") + '/>';
+					res += buildStringDropdownPage(prog.pgId,lstPages);
+					res += 'duree:<input type="number" style = "padding-left:6px;width:60px;" value=' + prog.pgDuration
+						 		+ buildOnChangeSetting( 101,prog.id, "prgDuration") + '/>';
+					res += '</select>';
+					res += '</td>';
+					if (i%2) {
+						res += '</tr><tr>';
+					}
+				}
+				res += '</tr></table>';
+				return res;
+			}
+			
+			function buildStringDropdownPage(selId,lstPages) {							
+				var res = "";
+				res = '<option value=-1>Aucune</option>';
+				for (i in lstPages) {
+					var selected=" ";
+					if (lstPages[i].id==selId) selected=" selected";
+					res += '<option value='+ lstPages[i].id + selected +' >' + lstPages[i].name + '</option>';
+				};
+
+
+			  return res
+			}
+			
+
+			function getLstPagesName(page) {
+				var res = [];
+				for (i in page) {
+					 res[i] = page[i].name;
+				}
+				return res;
+
+			}
+
+			function buildOnChangeSettingCheck(pID, oID,oTXT) {
+				var res = ' onchange="changeSetting('
+					+ pID + ',' + oID + ',\'' + oTXT + '\',this.checked)"';
+				return res;
+			}
+			
+			function buildOnChangeSetting(pID, oID,oTXT) {
+				var res = ' onchange="changeSetting('
+					+ pID + ',' + oID + ',\'' + oTXT + '\',this.value)"';
+				return res;
+			}
+			
+			function buildDropdown(sel,lstOption) {							
+				var res = "";
+				for (i in lstOption) {
+					var selected=" ";
+					if (lstOption[i][1]==sel) selected=" selected";
+					res += '<option value='+ lstOption[i][1] + selected +' >' + lstOption[i][0] + '</option>';
+				};
+				
+			  return res
+			}
+
+			function buildStringDropdown(sel,lstOption) {							
+				var res = "";
+				for (i in lstOption) {
+					var selected=" ";
+					if (lstOption[i]==sel) selected=" selected";
+					res += '<option value='+ lstOption[i] + selected +' >' + lstOption[i] + '</option>';
+				};
+				
+			  return res
+			}
+
+			function init() {
+				var param = false;
+				var otion = false;
+				var xhttp_option = new XMLHttpRequest();
+				xhttp_option.onreadystatechange = function() {
+					if (this.readyState == 4 && this.status == 200) {
+						option = true;
+						if (param) {							
+							update(xhttp.responseText, xhttp_option.responseText)							
+						}
+					}
+				};
+
+				xhttp_option.open("GET", "jsonOptions", true);
+				xhttp_option.send();
+
+
+				var xhttp = new XMLHttpRequest();
+				xhttp.onreadystatechange = function() {
+					if (this.readyState == 4 && this.status == 200) {
+						param = true;
+						if (option) {
+							update(xhttp.responseText, xhttp_option.responseText)
+						}
+						
+					}
+				};
+
+				xhttp.open("GET", "jsonParam", true);
+				xhttp.send();
+			}
+			window.onload = init;
+		</script>
+
+</body>
+</html>
